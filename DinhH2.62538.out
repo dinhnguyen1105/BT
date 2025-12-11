@@ -1,0 +1,504 @@
+============================================================
+LIGHTWEIGHT MULTI-SCALE DATASET GENERATION
+Max size: 30K nodes (optimized for RTX 3090/4090)
+============================================================
+
+📊 Phase 1: Small Graphs (500-1K nodes)
+  ✅ Generated 599 small graphs
+
+📊 Phase 2: Medium Graphs (2K-5K nodes)
+  ✅ Generated 389 medium graphs
+  ✅ Generated 389 large graphs
+
+📈 Dataset Statistics:
+  Total graphs: 988
+  Size range: 401 - 4997 nodes
+  Size distribution:
+    < 1K:     599
+    2K-5K:    389
+🚀 Pretraining on cuda (Scale-Agnostic Mode)
+   -> Processing 790 graphs using 64 CPU cores...
+[Pretrain] Epoch 1/100  avg_node_loss=0.067622
+[Pretrain] Epoch 2/100  avg_node_loss=0.041438
+[Pretrain] Epoch 3/100  avg_node_loss=0.039179
+[Pretrain] Epoch 4/100  avg_node_loss=0.037678
+[Pretrain] Epoch 5/100  avg_node_loss=0.036578
+[Pretrain] Epoch 10/100  avg_node_loss=0.034631
+[Pretrain] Epoch 20/100  avg_node_loss=0.032510
+[Pretrain] Epoch 30/100  avg_node_loss=0.031740
+[Pretrain] Epoch 40/100  avg_node_loss=0.031930
+[Pretrain] Epoch 50/100  avg_node_loss=0.031186
+[Pretrain] Epoch 60/100  avg_node_loss=0.031246
+[Pretrain] Epoch 70/100  avg_node_loss=0.030811
+[Pretrain] Epoch 80/100  avg_node_loss=0.031035
+[Pretrain] Epoch 90/100  avg_node_loss=0.030713
+[Pretrain] Epoch 100/100  avg_node_loss=0.030832
+
+============================================================
+MULTI-SCALE TRAINING PIPELINE
+  - Adaptive SR Iterations
+  - Early Stopping
+  - Adaptive LR Scheduling
+============================================================
+
+🎓 Curriculum Learning Stages:
+  Small:  481 graphs
+  Medium: 309 graphs
+
+Stage 1: Foundation (Small Only)
+  SR Iterations: 3 (Foundation learning needs full refinement)
+  Graphs: 481
+  Epochs: 200
+  LR: 0.001
+
+Stage 2: Scale-up (Small + Medium)
+  SR Iterations: 2 (Medium graphs are new, need full training)
+  Graphs: 721
+  Epochs: 200
+  LR: 0.0005
+
+Stage 3: Full Mix
+  SR Iterations: 1 (Large graphs: avoid overfit + save time)
+  Graphs: 709
+  Epochs: 200
+  LR: 0.0002
+📊 Validation set: 198 graphs
+
+============================================================
+CURRICULUM STAGE 1/4: Stage 1: Foundation (Small Only)
+============================================================
+🔄 SR Iterations for this stage: 3
+📉 Initial LR: 0.001
+
+🔨 Forge Phase: Generating initial solutions...
+
+🔨 Forge Phase: Multi-Scale
+✅ Generated 2886 training samples
+🎛️  LR Scheduler: patience=3, factor=0.5, warmup=2
+
+======================================================================
+SELF-REINFORCEMENT ITERATION 1/3
+Stage: Stage 1: Foundation (Small Only)
+======================================================================
+📉 Current LR: 1.00e-03
+
+--- Morph Phase (Training Generative Model) ---
+
+=== Morph Phase (Fixed Expert Logic) ===
+🔥 Building Optimized Dataset Cache...
+✅ Cached 2886 graphs on CPU
+
+[MixtureOfNodeScoringCVAE Debug]
+  x: torch.Size([5540, 6])
+  edge_index: torch.Size([2, 82294])
+  batch: torch.Size([5540])
+  condition (input): torch.Size([8, 70])
+  Expected condition_dim: 70
+Epoch 10: Loss=0.1758 | Recon=0.1757 | Experts=1 | Stagnant=0/3
+Epoch 20: Loss=0.1679 | Recon=0.1678 | Experts=1 | Stagnant=0/3
+Epoch 30: Loss=0.1626 | Recon=0.1626 | Experts=1 | Stagnant=0/3
+
+🔔 ADDING EXPERT 2
+   Reason: Loss stagnant (improvement=0.0078 < 0.01)
+   Recent loss: 0.1605 vs Older: 0.1618
+✅ Added Expert #2
+✅ Gating Network expanded: 1 → 2 experts
+   New parameters: 36 tensors
+   ⚠️  IMPORTANT: Update optimizer with these params!
+   ✅ Total experts: 2
+
+Epoch 40: Loss=0.1582 | Recon=0.1582 | Experts=2 | Stagnant=0/3
+Epoch 50: Loss=0.1170 | Recon=0.1214 | Experts=2 | Stagnant=0/3
+Epoch 60: Loss=0.1157 | Recon=0.1199 | Experts=2 | Stagnant=0/3
+Epoch 70: Loss=0.1124 | Recon=0.1166 | Experts=2 | Stagnant=1/3
+
+🔔 ADDING EXPERT 3
+   Reason: Loss stagnant (improvement=0.0028 < 0.01)
+   Recent loss: 0.1115 vs Older: 0.1118
+✅ Added Expert #3
+✅ Gating Network expanded: 2 → 3 experts
+   New parameters: 36 tensors
+   ⚠️  IMPORTANT: Update optimizer with these params!
+   ✅ Total experts: 3
+
+Epoch 80: Loss=0.1139 | Recon=0.1189 | Experts=3 | Stagnant=0/3
+Epoch 90: Loss=0.1053 | Recon=0.1135 | Experts=3 | Stagnant=0/3
+Epoch 100: Loss=0.1063 | Recon=0.1146 | Experts=3 | Stagnant=0/3
+
+🔔 ADDING EXPERT 4
+   Reason: Loss stagnant (improvement=-0.0065 < 0.01)
+   Recent loss: 0.1059 vs Older: 0.1052
+✅ Added Expert #4
+✅ Gating Network expanded: 3 → 4 experts
+   New parameters: 36 tensors
+   ⚠️  IMPORTANT: Update optimizer with these params!
+   ✅ Total experts: 4
+
+Epoch 110: Loss=0.1080 | Recon=0.1162 | Experts=4 | Stagnant=0/3
+Epoch 120: Loss=0.1033 | Recon=0.1140 | Experts=4 | Stagnant=0/3
+Epoch 130: Loss=0.1023 | Recon=0.1130 | Experts=4 | Stagnant=0/3
+Epoch 140: Loss=0.0905 | Recon=0.1001 | Experts=4 | Stagnant=0/3
+
+🔔 ADDING EXPERT 5
+   Reason: Loss stagnant (improvement=0.0090 < 0.01)
+   Recent loss: 0.0906 vs Older: 0.0914
+✅ Added Expert #5
+✅ Gating Network expanded: 4 → 5 experts
+   New parameters: 36 tensors
+   ⚠️  IMPORTANT: Update optimizer with these params!
+   ✅ Total experts: 5
+
+Epoch 150: Loss=0.0883 | Recon=0.0990 | Experts=5 | Stagnant=0/3
+Epoch 160: Loss=0.0885 | Recon=0.0999 | Experts=5 | Stagnant=0/3
+Epoch 170: Loss=0.0865 | Recon=0.0978 | Experts=5 | Stagnant=0/3
+Epoch 180: Loss=0.0856 | Recon=0.0968 | Experts=5 | Stagnant=0/3
+Epoch 190: Loss=0.0846 | Recon=0.0957 | Experts=5 | Stagnant=0/3
+Epoch 200: Loss=0.0832 | Recon=0.0941 | Experts=5 | Stagnant=0/3
+  📊 Episodes: 4000 (20x) - Foundation: Full refinement
+  📊 Per expert: 1333 episodes
+
+🚀 ROBUST REFINE PHASE V8 (Metrics & Logging)
+🔥 Building Embedding Cache (Pinned CPU Memory)...
+✅ Cached 2886 graphs.
+✅ Finished. Avg Reward: 61.01, Max Reward: 250.00
+
+--- Feedback Loop ---
+✅ Added 100 new solutions
+📊 Total dataset size: 2986
+
+--- Validation & LR Update ---
+📈 Validation destruction rate: 0.5216
+  🔥 Warmup LR: 5.00e-04 (1/2)
+  🔄 LR updated by scheduler
+✅ Performance improved! (Best: 0.5216)
+
+======================================================================
+✅ SR Iteration 1 Complete
+======================================================================
+
+======================================================================
+SELF-REINFORCEMENT ITERATION 2/3
+Stage: Stage 1: Foundation (Small Only)
+======================================================================
+📉 Current LR: 5.00e-04
+
+--- Morph Phase (Training Generative Model) ---
+
+=== Morph Phase (Fixed Expert Logic) ===
+🔥 Building Optimized Dataset Cache...
+✅ Cached 2986 graphs on CPU
+Epoch 10: Loss=0.0812 | Recon=0.0918 | Experts=5 | Stagnant=0/3
+Epoch 20: Loss=0.0805 | Recon=0.0910 | Experts=5 | Stagnant=0/3
+Epoch 30: Loss=0.0803 | Recon=0.0909 | Experts=5 | Stagnant=0/3
+Epoch 40: Loss=0.0798 | Recon=0.0903 | Experts=5 | Stagnant=0/3
+Epoch 50: Loss=0.0796 | Recon=0.0901 | Experts=5 | Stagnant=0/3
+Epoch 60: Loss=0.0796 | Recon=0.0901 | Experts=5 | Stagnant=0/3
+Epoch 70: Loss=0.0791 | Recon=0.0895 | Experts=5 | Stagnant=0/3
+Epoch 80: Loss=0.0795 | Recon=0.0900 | Experts=5 | Stagnant=0/3
+Epoch 90: Loss=0.0794 | Recon=0.0899 | Experts=5 | Stagnant=0/3
+Epoch 100: Loss=0.0786 | Recon=0.0890 | Experts=5 | Stagnant=0/3
+Epoch 110: Loss=0.0791 | Recon=0.0896 | Experts=5 | Stagnant=0/3
+Epoch 120: Loss=0.0785 | Recon=0.0889 | Experts=5 | Stagnant=0/3
+Epoch 130: Loss=0.0784 | Recon=0.0888 | Experts=5 | Stagnant=0/3
+Epoch 140: Loss=0.0777 | Recon=0.0881 | Experts=5 | Stagnant=0/3
+Epoch 150: Loss=0.0787 | Recon=0.0891 | Experts=5 | Stagnant=0/3
+Epoch 160: Loss=0.0765 | Recon=0.0868 | Experts=5 | Stagnant=0/3
+Epoch 170: Loss=0.0774 | Recon=0.0877 | Experts=5 | Stagnant=0/3
+Epoch 180: Loss=0.0766 | Recon=0.0868 | Experts=5 | Stagnant=0/3
+Epoch 190: Loss=0.0762 | Recon=0.0865 | Experts=5 | Stagnant=0/3
+Epoch 200: Loss=0.0755 | Recon=0.0857 | Experts=5 | Stagnant=0/3
+  📊 Episodes: 4000 (20x) - Foundation: Full refinement
+  📊 Per expert: 1333 episodes
+
+🚀 ROBUST REFINE PHASE V8 (Metrics & Logging)
+🔥 Building Embedding Cache (Pinned CPU Memory)...
+✅ Cached 2986 graphs.
+✅ Finished. Avg Reward: 64.87, Max Reward: 250.00
+
+--- Feedback Loop ---
+✅ Added 100 new solutions
+📊 Total dataset size: 3086
+
+--- Validation & LR Update ---
+📈 Validation destruction rate: 0.3881
+  🔥 Warmup LR: 1.00e-03 (2/2)
+  🔄 LR updated by scheduler
+⚠️  No improvement for 1/5 checks
+
+======================================================================
+✅ SR Iteration 2 Complete
+======================================================================
+
+======================================================================
+SELF-REINFORCEMENT ITERATION 3/3
+Stage: Stage 1: Foundation (Small Only)
+======================================================================
+📉 Current LR: 1.00e-03
+
+--- Morph Phase (Training Generative Model) ---
+
+=== Morph Phase (Fixed Expert Logic) ===
+🔥 Building Optimized Dataset Cache...
+✅ Cached 3086 graphs on CPU
+Epoch 10: Loss=0.0794 | Recon=0.0896 | Experts=5 | Stagnant=0/3
+Epoch 20: Loss=0.0779 | Recon=0.0880 | Experts=5 | Stagnant=0/3
+Epoch 30: Loss=0.0801 | Recon=0.0902 | Experts=5 | Stagnant=0/3
+Epoch 40: Loss=0.0761 | Recon=0.0862 | Experts=5 | Stagnant=0/3
+Epoch 50: Loss=0.0759 | Recon=0.0859 | Experts=5 | Stagnant=0/3
+Epoch 60: Loss=0.0758 | Recon=0.0858 | Experts=5 | Stagnant=0/3
+Epoch 70: Loss=0.0762 | Recon=0.0862 | Experts=5 | Stagnant=0/3
+Epoch 80: Loss=0.0775 | Recon=0.0876 | Experts=5 | Stagnant=0/3
+Epoch 90: Loss=0.0741 | Recon=0.0840 | Experts=5 | Stagnant=0/3
+Epoch 100: Loss=0.0733 | Recon=0.0832 | Experts=5 | Stagnant=0/3
+Epoch 110: Loss=0.0739 | Recon=0.0837 | Experts=5 | Stagnant=0/3
+Epoch 120: Loss=0.0740 | Recon=0.0839 | Experts=5 | Stagnant=0/3
+Epoch 130: Loss=0.0732 | Recon=0.0830 | Experts=5 | Stagnant=0/3
+Epoch 140: Loss=0.0729 | Recon=0.0826 | Experts=5 | Stagnant=0/3
+Epoch 150: Loss=0.0729 | Recon=0.0827 | Experts=5 | Stagnant=0/3
+Epoch 160: Loss=0.0726 | Recon=0.0823 | Experts=5 | Stagnant=0/3
+Epoch 170: Loss=0.0722 | Recon=0.0820 | Experts=5 | Stagnant=0/3
+Epoch 180: Loss=0.0725 | Recon=0.0822 | Experts=5 | Stagnant=0/3
+Epoch 190: Loss=0.0726 | Recon=0.0823 | Experts=5 | Stagnant=0/3
+Epoch 200: Loss=0.0723 | Recon=0.0821 | Experts=5 | Stagnant=0/3
+  📊 Episodes: 4000 (20x) - Foundation: Full refinement
+  📊 Per expert: 1333 episodes
+
+🚀 ROBUST REFINE PHASE V8 (Metrics & Logging)
+🔥 Building Embedding Cache (Pinned CPU Memory)...
+✅ Cached 3086 graphs.
+✅ Finished. Avg Reward: 75.65, Max Reward: 250.00
+
+--- Feedback Loop ---
+✅ Added 100 new solutions
+📊 Total dataset size: 3186
+
+--- Validation & LR Update ---
+📈 Validation destruction rate: 0.5770
+✅ Performance improved! (Best: 0.5770)
+
+======================================================================
+✅ SR Iteration 3 Complete
+======================================================================
+  📊 LR schedule plot saved: lr_schedule_stage1.png
+
+💾 Checkpoint saved: checkpoint_stage1_final.pth
+✅ Completed Stage 1: Foundation (Small Only)
+
+============================================================
+CURRICULUM STAGE 2/4: Stage 2: Scale-up (Small + Medium)
+============================================================
+🔄 SR Iterations for this stage: 2
+📉 Initial LR: 0.0005
+
+🔨 Forge Phase: Generating initial solutions...
+
+🔨 Forge Phase: Multi-Scale
+✅ Generated 4326 training samples
+🎛️  LR Scheduler: patience=3, factor=0.5, warmup=2
+
+======================================================================
+SELF-REINFORCEMENT ITERATION 1/2
+Stage: Stage 2: Scale-up (Small + Medium)
+======================================================================
+📉 Current LR: 5.00e-04
+
+--- Morph Phase (Training Generative Model) ---
+
+=== Morph Phase (Fixed Expert Logic) ===
+🔥 Building Optimized Dataset Cache...
+✅ Cached 4326 graphs on CPU
+Epoch 10: Loss=0.0725 | Recon=0.0829 | Experts=5 | Stagnant=0/3
+Epoch 20: Loss=0.0719 | Recon=0.0824 | Experts=5 | Stagnant=0/3
+Epoch 30: Loss=0.0714 | Recon=0.0819 | Experts=5 | Stagnant=0/3
+Epoch 40: Loss=0.0710 | Recon=0.0815 | Experts=5 | Stagnant=0/3
+Epoch 50: Loss=0.0700 | Recon=0.0805 | Experts=5 | Stagnant=0/3
+Epoch 60: Loss=0.0709 | Recon=0.0814 | Experts=5 | Stagnant=0/3
+Epoch 70: Loss=0.0700 | Recon=0.0805 | Experts=5 | Stagnant=0/3
+Epoch 80: Loss=0.0704 | Recon=0.0809 | Experts=5 | Stagnant=0/3
+Epoch 90: Loss=0.0695 | Recon=0.0800 | Experts=5 | Stagnant=0/3
+Epoch 100: Loss=0.0704 | Recon=0.0809 | Experts=5 | Stagnant=0/3
+Epoch 110: Loss=0.0705 | Recon=0.0810 | Experts=5 | Stagnant=0/3
+Epoch 120: Loss=0.0694 | Recon=0.0798 | Experts=5 | Stagnant=0/3
+Epoch 130: Loss=0.0702 | Recon=0.0806 | Experts=5 | Stagnant=0/3
+Epoch 140: Loss=0.0694 | Recon=0.0798 | Experts=5 | Stagnant=0/3
+Epoch 150: Loss=0.0694 | Recon=0.0798 | Experts=5 | Stagnant=0/3
+Epoch 160: Loss=0.0693 | Recon=0.0797 | Experts=5 | Stagnant=0/3
+Epoch 170: Loss=0.0685 | Recon=0.0789 | Experts=5 | Stagnant=0/3
+Epoch 180: Loss=0.0685 | Recon=0.0788 | Experts=5 | Stagnant=0/3
+Epoch 190: Loss=0.0688 | Recon=0.0792 | Experts=5 | Stagnant=0/3
+Epoch 200: Loss=0.0691 | Recon=0.0795 | Experts=5 | Stagnant=0/3
+  📊 Episodes: 4000 (20x) - Foundation: Full refinement
+  📊 Per expert: 1333 episodes
+
+🚀 ROBUST REFINE PHASE V8 (Metrics & Logging)
+🔥 Building Embedding Cache (Pinned CPU Memory)...
+✅ Cached 4326 graphs.
+✅ Finished. Avg Reward: 93.58, Max Reward: 250.00
+
+--- Feedback Loop ---
+✅ Added 100 new solutions
+📊 Total dataset size: 4426
+
+--- Validation & LR Update ---
+📈 Validation destruction rate: 0.7105
+  🔥 Warmup LR: 2.50e-04 (1/2)
+  🔄 LR updated by scheduler
+✅ Performance improved! (Best: 0.7105)
+
+======================================================================
+✅ SR Iteration 1 Complete
+======================================================================
+
+======================================================================
+SELF-REINFORCEMENT ITERATION 2/2
+Stage: Stage 2: Scale-up (Small + Medium)
+======================================================================
+📉 Current LR: 2.50e-04
+
+--- Morph Phase (Training Generative Model) ---
+
+=== Morph Phase (Fixed Expert Logic) ===
+🔥 Building Optimized Dataset Cache...
+✅ Cached 4426 graphs on CPU
+Epoch 10: Loss=0.0692 | Recon=0.0795 | Experts=5 | Stagnant=0/3
+Epoch 20: Loss=0.0695 | Recon=0.0799 | Experts=5 | Stagnant=0/3
+Epoch 30: Loss=0.0695 | Recon=0.0798 | Experts=5 | Stagnant=0/3
+Epoch 40: Loss=0.0686 | Recon=0.0789 | Experts=5 | Stagnant=0/3
+Epoch 50: Loss=0.0689 | Recon=0.0792 | Experts=5 | Stagnant=0/3
+Epoch 60: Loss=0.0693 | Recon=0.0796 | Experts=5 | Stagnant=0/3
+Epoch 70: Loss=0.0688 | Recon=0.0790 | Experts=5 | Stagnant=0/3
+Epoch 80: Loss=0.0681 | Recon=0.0784 | Experts=5 | Stagnant=0/3
+Epoch 90: Loss=0.0688 | Recon=0.0791 | Experts=5 | Stagnant=0/3
+Epoch 100: Loss=0.0684 | Recon=0.0786 | Experts=5 | Stagnant=0/3
+Epoch 110: Loss=0.0690 | Recon=0.0792 | Experts=5 | Stagnant=0/3
+Epoch 120: Loss=0.0686 | Recon=0.0789 | Experts=5 | Stagnant=0/3
+Epoch 130: Loss=0.0689 | Recon=0.0792 | Experts=5 | Stagnant=0/3
+Epoch 140: Loss=0.0688 | Recon=0.0791 | Experts=5 | Stagnant=0/3
+Epoch 150: Loss=0.0685 | Recon=0.0787 | Experts=5 | Stagnant=0/3
+Epoch 160: Loss=0.0679 | Recon=0.0782 | Experts=5 | Stagnant=0/3
+Epoch 170: Loss=0.0683 | Recon=0.0786 | Experts=5 | Stagnant=0/3
+Epoch 180: Loss=0.0683 | Recon=0.0786 | Experts=5 | Stagnant=0/3
+Epoch 190: Loss=0.0679 | Recon=0.0781 | Experts=5 | Stagnant=0/3
+Epoch 200: Loss=0.0689 | Recon=0.0791 | Experts=5 | Stagnant=0/3
+  📊 Episodes: 4000 (20x) - Foundation: Full refinement
+  📊 Per expert: 1333 episodes
+
+🚀 ROBUST REFINE PHASE V8 (Metrics & Logging)
+🔥 Building Embedding Cache (Pinned CPU Memory)...
+✅ Cached 4426 graphs.
+✅ Finished. Avg Reward: 105.19, Max Reward: 250.00
+
+--- Feedback Loop ---
+✅ Added 100 new solutions
+📊 Total dataset size: 4526
+
+--- Validation & LR Update ---
+📈 Validation destruction rate: 0.5339
+  🔥 Warmup LR: 5.00e-04 (2/2)
+  🔄 LR updated by scheduler
+⚠️  No improvement for 1/5 checks
+
+======================================================================
+✅ SR Iteration 2 Complete
+======================================================================
+  📊 LR schedule plot saved: lr_schedule_stage2.png
+
+💾 Checkpoint saved: checkpoint_stage2_final.pth
+✅ Completed Stage 2: Scale-up (Small + Medium)
+
+============================================================
+CURRICULUM STAGE 3/4: Stage 3: Full Mix
+============================================================
+🔄 SR Iterations for this stage: 1
+📉 Initial LR: 0.0002
+
+🔨 Forge Phase: Generating initial solutions...
+
+🔨 Forge Phase: Multi-Scale
+✅ Generated 4254 training samples
+🎛️  LR Scheduler: patience=3, factor=0.5, warmup=2
+
+======================================================================
+SELF-REINFORCEMENT ITERATION 1/1
+Stage: Stage 3: Full Mix
+======================================================================
+📉 Current LR: 2.00e-04
+
+--- Morph Phase (Training Generative Model) ---
+
+=== Morph Phase (Fixed Expert Logic) ===
+🔥 Building Optimized Dataset Cache...
+✅ Cached 4254 graphs on CPU
+Epoch 10: Loss=0.0685 | Recon=0.0788 | Experts=5 | Stagnant=0/3
+Epoch 20: Loss=0.0679 | Recon=0.0781 | Experts=5 | Stagnant=0/3
+Epoch 30: Loss=0.0675 | Recon=0.0777 | Experts=5 | Stagnant=0/3
+Epoch 40: Loss=0.0678 | Recon=0.0780 | Experts=5 | Stagnant=0/3
+Epoch 50: Loss=0.0680 | Recon=0.0783 | Experts=5 | Stagnant=0/3
+Epoch 60: Loss=0.0677 | Recon=0.0780 | Experts=5 | Stagnant=0/3
+Epoch 70: Loss=0.0671 | Recon=0.0773 | Experts=5 | Stagnant=0/3
+Epoch 80: Loss=0.0676 | Recon=0.0779 | Experts=5 | Stagnant=0/3
+Epoch 90: Loss=0.0672 | Recon=0.0774 | Experts=5 | Stagnant=0/3
+Epoch 100: Loss=0.0669 | Recon=0.0771 | Experts=5 | Stagnant=0/3
+Epoch 110: Loss=0.0670 | Recon=0.0773 | Experts=5 | Stagnant=0/3
+Epoch 120: Loss=0.0668 | Recon=0.0770 | Experts=5 | Stagnant=0/3
+Epoch 130: Loss=0.0668 | Recon=0.0771 | Experts=5 | Stagnant=0/3
+Epoch 140: Loss=0.0676 | Recon=0.0779 | Experts=5 | Stagnant=0/3
+Epoch 150: Loss=0.0668 | Recon=0.0770 | Experts=5 | Stagnant=0/3
+Epoch 160: Loss=0.0669 | Recon=0.0771 | Experts=5 | Stagnant=0/3
+Epoch 170: Loss=0.0670 | Recon=0.0772 | Experts=5 | Stagnant=0/3
+Epoch 180: Loss=0.0669 | Recon=0.0771 | Experts=5 | Stagnant=0/3
+Epoch 190: Loss=0.0669 | Recon=0.0772 | Experts=5 | Stagnant=0/3
+Epoch 200: Loss=0.0664 | Recon=0.0766 | Experts=5 | Stagnant=0/3
+  📊 Episodes: 3000 (15x) - Foundation: Full refinement
+  📊 Per expert: 1000 episodes
+
+🚀 ROBUST REFINE PHASE V8 (Metrics & Logging)
+🔥 Building Embedding Cache (Pinned CPU Memory)...
+✅ Cached 4254 graphs.
+✅ Finished. Avg Reward: 105.62, Max Reward: 250.00
+
+--- Feedback Loop ---
+✅ Added 100 new solutions
+📊 Total dataset size: 4354
+
+--- Validation & LR Update ---
+📈 Validation destruction rate: 0.4150
+  🔥 Warmup LR: 1.00e-04 (1/2)
+  🔄 LR updated by scheduler
+✅ Performance improved! (Best: 0.4150)
+
+======================================================================
+✅ SR Iteration 1 Complete
+======================================================================
+  📊 LR schedule plot saved: lr_schedule_stage3.png
+
+💾 Checkpoint saved: checkpoint_stage3_final.pth
+✅ Completed Stage 3: Full Mix
+
+============================================================
+TRAINING COMPLETE - SUMMARY
+============================================================
+📊 Validation Performance:
+   Initial: 0.5216
+   Final:   0.4150
+   Best:    0.7105
+   Improvement: -10.7%
+
+📉 Learning Rate History:
+   Started: 5.00e-04
+   Ended:   1.00e-04
+   Total LR reductions: 2
+
+📊 Training curves saved: training_summary.png
+
+============================================================
+✅ MULTI-SCALE TRAINING COMPLETE
+============================================================
+
+📋 Training Summary:
+  - Curriculum stages: 4
+  - SR iterations: 3 + 3 + 2 + 2 = 10 total
+  - Early stopping: Enabled
+  - Validation: 10 percent holdout
+
+💾 Model saved: model_multiscale_final.pth
